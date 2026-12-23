@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% block title %}Dispatch Console — RouteX{% endblock %}
+{% block heading %}Operator Dispatch Console &amp; Cloud Status{% endblock %}
+
+{% block content %}
+<div class="tabs" id="adminTabs">
+  <button type="button" class="tab-btn active" data-tab="tabRoutes">Manage Routes</button>
+  <button type="button" class="tab-btn" data-tab="tabBuses">Manage Fleet</button>
+  <button type="button" class="tab-btn" data-tab="tabAlerts">Broadcast Alert</button>
+  <button type="button" class="tab-btn" data-tab="tabAws">AWS &amp; System Status</button>
+</div>
+
+<!-- Tab 1: Routes CRUD -->
+<section class="tab-panel active" id="tabRoutes">
+  <div class="two-col" style="grid-template-columns: minmax(300px, 0.95fr) minmax(0, 1.4fr);">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title" id="routeFormTitle">Create New Bus Route</h2>
+      </div>
+      <div class="card-body">
+        <form id="adminRouteForm" class="form-grid">
+          <input type="hidden" id="rtEditId">
+          <div class="form-group">
+            <label for="rtCode">Route Number</label>
+            <input type="text" id="rtCode" required placeholder="e.g. 705">
+          </div>
+          <div class="form-group">
+            <label for="rtColor">Line Color</label>
+            <input type="color" id="rtColor" value="#0284c7" style="height:39px;padding:3px;">
+          </div>
+          <div class="form-group full">
+            <label for="rtName">Route Name</label>
+            <input type="text" id="rtName" required placeholder="e.g. Tech Corridor Express">
+          </div>
+          <div class="form-group">
+            <label for="rtFreq">Headway (mins)</label>
+            <input type="number" id="rtFreq" min="2" max="120" value="10" required>
+          </div>
+          <div class="form-group">
+            <label for="rtFare">Fare ($)</label>
+            <input type="number" id="rtFare" min="0" max="100" step="0.25" value="2.50" required>
+          </div>
+          <div class="form-group">
+            <label for="rtStatus">Status</label>
+            <select id="rtStatus">
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="LIMITED">LIMITED</option>
+              <option value="SUSPENDED">SUSPENDED</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="rtHours">Operating Hours</label>
+            <input type="text" id="rtHours" value="06:00 - 22:30">
+          </div>
+          <div class="form-group full">
+            <label for="rtStops">Stops (comma-separated, min 2)</label>
+            <textarea id="rtStops" required placeholder="Union Transit Hub, Central Library, Tech Park Gate, South Terminal"></textarea>
+          </div>
+          <div class="form-group full" style="flex-direction:row;gap:8px;">
+            <button type="submit" class="btn btn-primary" id="rtSubmitBtn">Create Route</button>
+            <button type="button" class="btn btn-outline" id="rtCancelEditBtn" style="display:none;">Cancel Edit</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Existing Routes</h2>
+        <span class="badge badge-info mono" id="adminRoutesCount">0 routes</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Line</th>
+              <th>Route Name</th>
+              <th>Stops</th>
+              <th>Headway</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminRoutesTableBody">
+            <tr><td colspan="6" class="empty-state">Loading routes…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Tab 2: Fleet CRUD -->
+<section class="tab-panel" id="tabBuses">
+  <div class="two-col" style="grid-template-columns: minmax(300px, 0.95fr) minmax(0, 1.4fr);">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Deploy New Bus</h2>
+      </div>
+      <div class="card-body">
+        <form id="adminBusForm" class="form-grid">
+          <div class="form-group">
+            <label for="bsFleet">Fleet Number</label>
+            <input type="text" id="bsFleet" required placeholder="e.g. RX-705">
+          </div>
+          <div class="form-group">
+            <label for="bsPlate">License Plate</label>
+            <input type="text" id="bsPlate" placeholder="MC-07-BX-7705">
+          </div>
+          <div class="form-group full">
+            <label for="bsRoute">Assigned Route</label>
+            <select id="bsRoute" required></select>
+          </div>
+          <div class="form-group full">
+            <label for="bsDriver">Driver Name</label>
+            <input type="text" id="bsDriver" required placeholder="e.g. Kiran Rao">
+          </div>
+          <div class="form-group">
+            <label for="bsStatus">Initial Status</label>
+            <select id="bsStatus">
+              <option value="ON_TIME">ON_TIME</option>
+              <option value="DELAYED">DELAYED</option>
+              <option value="MAINTENANCE">MAINTENANCE</option>
+              <option value="OFFLINE">OFFLINE</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="bsOccupancy">Occupancy</label>
+            <select id="bsOccupancy">
+              <option value="LOW">LOW</option>
+              <option value="MODERATE">MODERATE</option>
+              <option value="HIGH">HIGH</option>
+              <option value="FULL">FULL</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="bsCapacity">Seat Capacity</label>
+            <input type="number" id="bsCapacity" min="10" max="150" value="50">
+          </div>
+          <div class="form-group">
+            <label for="bsFuel">Fuel / Battery (%)</label>
+            <input type="number" id="bsFuel" min="0" max="100" value="90">
+          </div>
+          <div class="form-group full">
+            <button type="submit" class="btn btn-primary" style="width:100%;">Deploy Bus to Fleet</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Fleet Registry</h2>
+        <span class="badge badge-info mono" id="adminBusesCount">0 buses</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Fleet</th>
+              <th>Route</th>
+              <th>Driver</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminBusesTableBody">
+            <tr><td colspan="5" class="empty-state">Loading buses…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Tab 3: Broadcast Alert -->
+<section class="tab-panel" id="tabAlerts">
+  <div class="card" style="max-width:720px;">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Broadcast Service Alert via Amazon SNS</h2>
+        <div class="card-sub">Saves the advisory to DynamoDB (or local demo store) and dispatches notifications to matching subscribers.</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <form id="adminAlertForm" class="form-grid">
+        <div class="form-group">
+          <label for="alRoute">Target Route</label>
+          <select id="alRoute" required>
+            <option value="ALL">All City Routes (Network-Wide)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="alSeverity">Severity</label>
+          <select id="alSeverity" required>
+            <option value="INFO">INFO</option>
+            <option value="WARNING">WARNING</option>
+            <option value="DELAY" selected>DELAY</option>
+            <option value="DETOUR">DETOUR</option>
+            <option value="CRITICAL">CRITICAL</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label for="alTitle">Alert Headline</label>
+          <input type="text" id="alTitle" required placeholder="e.g. Heavy Rain Slowdown on Downtown Express">
+        </div>
+        <div class="form-group full">
+          <label for="alMessage">Detailed Message</label>
+          <textarea id="alMessage" required placeholder="Provide rider guidance, alternate routes, and expected restoration window…"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="alEtaImpact">ETA Impact (mins)</label>
+          <input type="number" id="alEtaImpact" min="0" max="240" value="10">
+        </div>
+        <div class="form-group">
+          <label for="alStops">Affected Stops (comma-separated)</label>
+          <input type="text" id="alStops" placeholder="Union Transit Hub, Civic Center">
+        </div>
+        <div class="form-group full">
+          <button type="submit" class="btn btn-danger">Broadcast Alert &amp; Trigger SNS</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- Tab 4: AWS & System Status -->
+<section class="tab-panel" id="tabAws">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">AWS Integration &amp; Runtime Diagnostics</h2>
+        <div class="card-sub">Boto3 default credential chain — zero hardcoded access keys. On EC2, attach the RouteX IAM Instance Profile.</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline btn-sm" id="btnRefreshSystemStatus">Refresh Diagnostics</button>
+        <button type="button" class="btn btn-danger btn-sm" id="btnResetDemoData" style="display:none;">Reset Demo Data</button>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="aws-status-grid" id="awsStatusGrid">
+        <div class="empty-state">Loading diagnostics…</div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

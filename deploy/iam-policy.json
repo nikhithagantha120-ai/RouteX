@@ -1,0 +1,36 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "RouteXDynamoDBAccess",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:DescribeTable",
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:BatchWriteItem",
+        "dynamodb:Query",
+        "dynamodb:Scan"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:us-east-1:<ACCOUNT_ID>:table/routex_routes",
+        "arn:aws:dynamodb:us-east-1:<ACCOUNT_ID>:table/routex_buses",
+        "arn:aws:dynamodb:us-east-1:<ACCOUNT_ID>:table/routex_alerts",
+        "arn:aws:dynamodb:us-east-1:<ACCOUNT_ID>:table/routex_subscriptions",
+        "arn:aws:dynamodb:us-east-1:<ACCOUNT_ID>:table/routex_notifications"
+      ]
+    },
+    {
+      "Sid": "RouteXSNSPublishAccess",
+      "Effect": "Allow",
+      "Action": [
+        "sns:Publish"
+      ],
+      "Resource": [
+        "arn:aws:sns:us-east-1:<ACCOUNT_ID>:routex-transit-alerts"
+      ]
+    }
+  ]
+}

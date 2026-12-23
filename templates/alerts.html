@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Service Alerts — RouteX{% endblock %}
+{% block heading %}Service Alerts &amp; Incident Center{% endblock %}
+
+{% block content %}
+<div class="two-col" style="grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);">
+  <!-- Alerts Feed -->
+  <div>
+    <div class="toolbar">
+      <select id="alertStatusFilter" style="max-width:160px;">
+        <option value="">All Status</option>
+        <option value="ACTIVE" selected>Active Only</option>
+        <option value="RESOLVED">Resolved</option>
+      </select>
+      <select id="alertSeverityFilter" style="max-width:165px;">
+        <option value="">All Severities</option>
+        <option value="CRITICAL">Critical</option>
+        <option value="DELAY">Delay</option>
+        <option value="DETOUR">Detour</option>
+        <option value="WARNING">Warning</option>
+        <option value="INFO">Info</option>
+      </select>
+      <select id="alertRouteFilter" style="max-width:210px;">
+        <option value="">All Routes</option>
+      </select>
+      <button type="button" class="btn btn-outline" id="btnRefreshAlerts">Refresh</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Transit Advisories &amp; Disruptions</h2>
+        <span class="badge badge-warning mono" id="alertsCountBadge">0 alerts</span>
+      </div>
+      <div class="card-body">
+        <div class="stack-list" id="alertsFeed">
+          <div class="empty-state">Loading service alerts…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Commuter Incident Report Form -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Report a Transit Issue</h2>
+        <div class="card-sub">Commuter reports create a live alert and notify dispatch &amp; subscribers.</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <form id="incidentReportForm" class="stack-list">
+        <div class="form-group">
+          <label for="incRoute">Affected Route</label>
+          <select id="incRoute" required></select>
+        </div>
+        <div class="form-group">
+          <label for="incCategory">Issue Type</label>
+          <select id="incCategory" required>
+            <option value="DELAY">Traffic / Signal Delay</option>
+            <option value="DETOUR">Roadblock / Detour</option>
+            <option value="CROWDING">Heavy Crowding</option>
+            <option value="MISSED_STOP">Missed Stop</option>
+            <option value="BREAKDOWN">Bus Breakdown</option>
+            <option value="SAFETY">Safety Concern</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="incStop">Stop / Location (optional)</label>
+          <input type="text" id="incStop" placeholder="e.g. Riverfront Bridge">
+        </div>
+        <div class="form-group">
+          <label for="incReporter">Your Name (optional)</label>
+          <input type="text" id="incReporter" placeholder="e.g. Commuter / Rider">
+        </div>
+        <div class="form-group">
+          <label for="incDesc">Description</label>
+          <textarea id="incDesc" required placeholder="Briefly describe what is happening on the route…"></textarea>
+        </div>
+        <button type="submit" class="btn btn-danger" style="width:100%;">Submit Incident Report</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}Live Transit Map — RouteX{% endblock %}
+{% block heading %}Live Transit Map &amp; Network Overview{% endblock %}
+
+{% block content %}
+<div class="info-banner {% if runtime_mode != 'aws' %}demo{% endif %}" id="overviewBanner">
+  <span id="overviewBannerText">
+    {% if runtime_mode == 'aws' %}
+      Connected to <strong>Amazon DynamoDB &amp; SNS</strong> via IAM role in <span class="mono">{{ aws_region }}</span>.
+    {% else %}
+      Running in <strong>Local Demo Mode</strong> — all routes, fleet updates, alerts, and subscriptions persist to <span class="mono">instance/demo_data.json</span>. Amazon SNS alerts are simulated and logged.
+    {% endif %}
+  </span>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <button type="button" class="btn btn-primary btn-sm" id="btnSimulateTick">Advance Buses</button>
+    <button type="button" class="btn btn-outline btn-sm btn-live" id="btnAutoLive">Start Auto-Track</button>
+  </div>
+</div>
+
+<!-- KPI Summary -->
+<section class="kpi-grid">
+  <div class="kpi-card">
+    <div>
+      <div class="kpi-label">Active Buses</div>
+      <div class="kpi-value mono" id="kpiBusesInService">—</div>
+      <div class="kpi-meta" id="kpiBusesMeta">Loading fleet…</div>
+    </div>
+    <div class="kpi-icon blue">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M3 12h18M7 18v2M17 18v2"/></svg>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div>
+      <div class="kpi-label">On-Time Rate</div>
+      <div class="kpi-value mono" id="kpiOnTimeRate">—%</div>
+      <div class="kpi-meta" id="kpiDelayMeta">Avg delay: — min</div>
+    </div>
+    <div class="kpi-icon green">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div>
+      <div class="kpi-label">Active Alerts</div>
+      <div class="kpi-value mono" id="kpiActiveAlerts">—</div>
+      <div class="kpi-meta" id="kpiAlertsMeta">Checking disruptions…</div>
+    </div>
+    <div class="kpi-icon red">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div>
+      <div class="kpi-label">Alert Subscribers</div>
+      <div class="kpi-value mono" id="kpiSubscribers">—</div>
+      <div class="kpi-meta" id="kpiNotifMeta">SNS events logged: —</div>
+    </div>
+    <div class="kpi-icon violet">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+    </div>
+  </div>
+</section>
+
+<!-- Map + Live Sidebar -->
+<section class="overview-grid">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Metro City Live Bus Network</h2>
+        <div class="card-sub" id="mapUpdatedText">Click any bus marker or stop node for live telemetry &amp; ETA</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" class="btn btn-soft btn-sm" id="btnRefreshOverview">Refresh</button>
+      </div>
+    </div>
+
+    <div class="route-filter-bar" id="mapRouteFilters">
+      <button type="button" class="chip active" data-route="ALL">All Lines</button>
+    </div>
+
+    <div class="map-wrap" id="mapWrap">
+      <svg id="transitMap" class="transit-map-svg" viewBox="0 0 1000 600" role="img" aria-label="Metro City Bus Route Map">
+        <defs>
+          <pattern id="cityGrid" width="50" height="50" patternUnits="userSpaceOnUse">
+            <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#dbeafe" stroke-width="0.9"/>
+          </pattern>
+        </defs>
+
+        <!-- Base grid -->
+        <rect x="0" y="0" width="1000" height="600" fill="#f8fbff"/>
+        <rect x="0" y="0" width="1000" height="600" fill="url(#cityGrid)" opacity="0.65"/>
+
+        <!-- City Parks & Districts -->
+        <ellipse cx="485" cy="128" rx="74" ry="42" fill="#dcfce7" opacity="0.78"/>
+        <text x="485" y="132" text-anchor="middle" font-size="10" fill="#166534" font-weight="600" opacity="0.75">BOTANICAL PARK</text>
+
+        <rect x="190" y="405" width="115" height="90" rx="22" fill="#e2e8f0" opacity="0.45"/>
+        <text x="247" y="432" text-anchor="middle" font-size="9.5" fill="#475569" font-weight="600" opacity="0.7">WEST DEPOT ZONE</text>
+
+        <rect x="735" y="55" width="215" height="100" rx="28" fill="#fef3c7" opacity="0.4"/>
+        <text x="842" y="82" text-anchor="middle" font-size="9.5" fill="#92400e" font-weight="600" opacity="0.75">AIRPORT CORRIDOR</text>
+
+        <!-- Silver River -->
+        <path d="M -20 430 C 160 390, 290 480, 460 440 C 610 405, 670 310, 770 355 C 860 395, 910 465, 1020 480"
+              fill="none" stroke="#bae6fd" stroke-width="28" stroke-linecap="round" opacity="0.78"/>
+        <path d="M -20 430 C 160 390, 290 480, 460 440 C 610 405, 670 310, 770 355 C 860 395, 910 465, 1020 480"
+              fill="none" stroke="#7dd3fc" stroke-width="3" stroke-dasharray="10 10" opacity="0.6"/>
+        <text x="560" y="425" font-size="10" fill="#0369a1" font-weight="700" opacity="0.65" transform="rotate(-14 560 425)">SILVER RIVER</text>
+
+        <!-- Dynamic SVG Layers -->
+        <g id="mapRoutesLayer"></g>
+        <g id="mapStopsLayer"></g>
+        <g id="mapBusesLayer"></g>
+      </svg>
+
+      <div class="map-tooltip" id="mapTooltip"></div>
+    </div>
+
+    <div class="map-legend">
+      <span class="legend-item"><span class="legend-dot" style="background:#059669"></span>On Time</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#d97706"></span>Delayed</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#dc2626"></span>Breakdown</span>
+      <span class="legend-item"><span class="legend-dot" style="background:#64748b"></span>Maintenance / Offline</span>
+      <span class="legend-item"><span style="width:12px;height:12px;border-radius:50%;border:2.5px solid #0f172a;background:#fff;display:inline-block;"></span>Transfer Hub</span>
+    </div>
+  </div>
+
+  <!-- Right Column: Inspector + Active Alerts + Notifications -->
+  <div class="stack-list" style="gap:16px;">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Live Selection Inspector</h2>
+        <span class="badge badge-info" id="inspectorBadge">Map Ready</span>
+      </div>
+      <div class="card-body" id="mapInspector">
+        <div class="muted small">
+          Click any <strong>bus marker</strong> or <strong>transit stop</strong> on the map to inspect live coordinates, occupancy, speed, driver, and next-arrival ETA.
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Active Service Alerts</h2>
+        <a href="{{ url_for('page_alerts') }}" class="btn btn-outline btn-sm">View All</a>
+      </div>
+      <div class="card-body">
+        <div class="stack-list" id="overviewAlertsList">
+          <div class="empty-state">Loading active alerts…</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Recent SNS Dispatches</h2>
+        <a href="{{ url_for('page_subscriptions') }}" class="btn btn-outline btn-sm">Audit Log</a>
+      </div>
+      <div class="card-body">
+        <div class="stack-list" id="overviewNotifList">
+          <div class="empty-state">Loading notification stream…</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

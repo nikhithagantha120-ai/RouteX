@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Subscriptions &amp; SNS — RouteX{% endblock %}
+{% block heading %}Alert Subscriptions &amp; Amazon SNS Log{% endblock %}
+
+{% block content %}
+<div class="two-col" style="grid-template-columns: minmax(300px, 0.95fr) minmax(0, 1.45fr); margin-bottom:18px;">
+  <!-- Create Subscription -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Subscribe to Route Alerts</h2>
+        <div class="card-sub">Receive instant delay, detour, and restoration notices.</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <form id="subscriptionForm" class="stack-list">
+        <div class="form-group">
+          <label for="subName">Full Name</label>
+          <input type="text" id="subName" required placeholder="e.g. Priya Krishnan">
+        </div>
+        <div class="form-group">
+          <label for="subRoute">Route</label>
+          <select id="subRoute" required>
+            <option value="ALL">All City Routes</option>
+          </select>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="subChannel">Channel</label>
+            <select id="subChannel">
+              <option value="EMAIL">Email</option>
+              <option value="SMS">SMS</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="subMinSev">Min Severity</label>
+            <select id="subMinSev">
+              <option value="INFO">Info (All)</option>
+              <option value="WARNING">Warning+</option>
+              <option value="DELAY" selected>Delay / Detour+</option>
+              <option value="CRITICAL">Critical Only</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="subContact" id="subContactLabel">Email Address</label>
+          <input type="text" id="subContact" required placeholder="name@example.com">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Create Alert Subscription</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Subscriptions Table -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Active Route Subscribers</h2>
+        <div class="card-sub">DynamoDB Partition Key: <span class="mono">route_id</span> · Sort Key: <span class="mono">subscription_id</span></div>
+      </div>
+      <span class="badge badge-active mono" id="subsCountBadge">0 subscribers</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Subscriber</th>
+            <th>Route</th>
+            <th>Channel / Contact</th>
+            <th>Min Level</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="subscriptionsTableBody">
+          <tr><td colspan="6" class="empty-state">Loading subscriptions…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- SNS Notification Delivery Audit Log -->
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">SNS Notification Delivery Audit Log</h2>
+      <div class="card-sub">Displays live Amazon SNS <span class="mono">MessageId</span> values in AWS mode or simulated delivery IDs in Local Demo mode.</div>
+    </div>
+    <button type="button" class="btn btn-outline btn-sm" id="btnRefreshNotifications">Refresh Log</button>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Sent At</th>
+          <th>Event</th>
+          <th>Route</th>
+          <th>Channel</th>
+          <th>Recipient</th>
+          <th>Subject</th>
+          <th>Status</th>
+          <th>SNS Message ID</th>
+        </tr>
+      </thead>
+      <tbody id="notificationsTableBody">
+        <tr><td colspan="8" class="empty-state">Loading notification audit log…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

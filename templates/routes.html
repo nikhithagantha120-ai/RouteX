@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Routes &amp; ETAs — RouteX{% endblock %}
+{% block heading %}Bus Routes &amp; Live Stop Timetables{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+  <div class="search-box">
+    <input type="search" id="routeSearch" placeholder="Search by route number, name, or stop (e.g. Airport, 101, University)…">
+  </div>
+  <select id="routeStatusFilter" style="max-width:190px;">
+    <option value="">All Statuses</option>
+    <option value="ACTIVE">Active</option>
+    <option value="LIMITED">Limited Service</option>
+    <option value="SUSPENDED">Suspended</option>
+  </select>
+  <button type="button" class="btn btn-primary" id="btnRefreshRoutes">Refresh ETAs</button>
+  <a href="{{ url_for('page_admin') }}" class="btn btn-outline">Manage Routes</a>
+</div>
+
+<div class="routes-grid" id="routesGrid">
+  <div class="card"><div class="card-body empty-state">Loading city bus routes…</div></div>
+</div>
+{% endblock %}

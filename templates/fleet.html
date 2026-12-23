@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Live Fleet — RouteX{% endblock %}
+{% block heading %}Live Fleet Tracker &amp; Bus Telemetry{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+  <select id="fleetRouteFilter" style="max-width:240px;">
+    <option value="">All Routes</option>
+  </select>
+  <select id="fleetStatusFilter" style="max-width:190px;">
+    <option value="">All Bus Statuses</option>
+    <option value="ON_TIME">On Time</option>
+    <option value="DELAYED">Delayed</option>
+    <option value="BREAKDOWN">Breakdown</option>
+    <option value="MAINTENANCE">Maintenance</option>
+    <option value="OFFLINE">Offline</option>
+  </select>
+  <button type="button" class="btn btn-primary" id="btnFleetSimStep">Advance Fleet Tick</button>
+  <button type="button" class="btn btn-outline btn-live" id="btnFleetAutoLive">Start Auto-Track</button>
+  <button type="button" class="btn btn-soft" id="btnFleetRefresh">Refresh</button>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Active City Buses</h2>
+      <div class="card-sub">Updating a bus to <strong>Breakdown</strong> or <strong>Delayed (&ge;10m)</strong> automatically broadcasts an alert via SNS.</div>
+    </div>
+    <span class="badge badge-info mono" id="fleetCountBadge">0 vehicles</span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Fleet ID</th>
+          <th>Route</th>
+          <th>Driver</th>
+          <th>Status</th>
+          <th>Current → Next Stop</th>
+          <th>Speed / Delay</th>
+          <th>Occupancy</th>
+          <th>Fuel / Charge</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="fleetTableBody">
+        <tr><td colspan="9" class="empty-state">Loading fleet telemetry…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
